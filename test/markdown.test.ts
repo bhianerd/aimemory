@@ -97,4 +97,9 @@ describe('normalizeBullet', () => {
   it('strips bullet prefix', () => {
     assert.equal(normalizeBullet('- Hello world'), 'hello world');
   });
+
+  it('keeps non-ASCII letters', () => {
+    assert.equal(normalizeBullet('- 使用中文回答'), '使用中文回答');
+    assert.equal(normalizeBullet('- Café!'), 'café');
+  });
 });

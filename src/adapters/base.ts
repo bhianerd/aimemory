@@ -27,12 +27,15 @@ export abstract class BaseAdapter {
   async read(): Promise<string | null> {
     try {
       return await readFile(this.filePath, 'utf-8');
-    } catch {
-      return null;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
     }
   }
 
   async write(content: string): Promise<void> {
+    // Skip unchanged writes so `watch` is not re-triggered by its own sync.
+    if ((await this.read()) === content) return;
     await mkdir(dirname(this.filePath), { recursive: true });
     await writeFile(this.filePath, content);
   }

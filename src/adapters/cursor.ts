@@ -19,7 +19,7 @@ export class CursorAdapter extends BaseAdapter {
   /** Convert MDC format (frontmatter + markdown) to canonical markdown */
   toMarkdown(raw: string): string {
     // Strip YAML frontmatter if present
-    const stripped = raw.replace(/^---\n[\s\S]*?\n---\n*/, '');
+    const stripped = raw.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n)*/, '');
     return stripped;
   }
 
