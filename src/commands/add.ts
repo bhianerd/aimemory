@@ -1,5 +1,5 @@
 import { readMemory, writeMemory, ensureMemory } from '../memory.js';
-import { parse, serialize } from '../markdown.js';
+import { parse, serialize, normalizeBullet } from '../markdown.js';
 import { sync } from './sync.js';
 import * as log from '../log.js';
 
@@ -19,10 +19,14 @@ export async function add(projectDir: string, text: string, section = 'Learned U
   }
 
   const bullet = text.startsWith('- ') ? text : `- ${text}`;
-  targetSection.bullets.push(bullet);
-
-  await writeMemory(serialize(doc));
-  log.success(`Added: ${bullet}`);
+  const norm = normalizeBullet(bullet);
+  if (targetSection.bullets.some((b) => normalizeBullet(b) === norm)) {
+    log.info(`Already in memory: ${bullet}`);
+  } else {
+    targetSection.bullets.push(bullet);
+    await writeMemory(serialize(doc));
+    log.success(`Added: ${bullet}`);
+  }
 
   await sync(projectDir);
 }

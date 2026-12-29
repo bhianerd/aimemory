@@ -17,7 +17,7 @@ const ADAPTER_MAP: Record<string, AdapterConstructor> = {
 
 export function getAdapters(projectDir: string, toolNames: string[]): BaseAdapter[] {
   return toolNames
-    .filter((name) => ADAPTER_MAP[name])
+    .filter((name) => Object.hasOwn(ADAPTER_MAP, name))
     .map((name) => new ADAPTER_MAP[name](projectDir));
 }
 

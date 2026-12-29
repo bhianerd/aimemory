@@ -65,7 +65,7 @@ export function normalizeBullet(bullet: string): string {
   return bullet
     .replace(/^[-*]\s+/, '')
     .toLowerCase()
-    .replace(/[^\w\s]/g, '')
+    .replace(/[^\p{L}\p{N}_\s]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

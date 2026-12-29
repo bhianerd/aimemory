@@ -7,10 +7,16 @@ export class WindsurfAdapter extends BaseAdapter {
 
   toMarkdown(raw: string): string {
     const lines = raw.split('\n').filter((l) => l.trim());
-    const bullets = lines.map((l) => {
-      const trimmed = l.replace(/^[-*]\s*/, '').trim();
-      return `- ${trimmed}`;
-    });
+    const bullets: string[] = [];
+    for (const l of lines) {
+      // Indented lines continue the previous bullet (multiline bullets).
+      if (/^\s+\S/.test(l) && bullets.length > 0) {
+        bullets[bullets.length - 1] += '\n' + l;
+        continue;
+      }
+      const trimmed = l.replace(/^[-*]\s+/, '').trim();
+      bullets.push(`- ${trimmed}`);
+    }
     return serialize({
       title: '',
       sections: [{ heading: 'Learned User Preferences', bullets }],

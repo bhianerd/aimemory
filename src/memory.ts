@@ -23,12 +23,15 @@ export function getMemoryDir(): string {
 export async function readMemory(): Promise<string | null> {
   try {
     return await readFile(MEMORY_FILE, 'utf-8');
-  } catch {
-    return null;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw err;
   }
 }
 
 export async function writeMemory(content: string): Promise<void> {
+  // Skip unchanged writes so `watch` is not re-triggered by its own sync.
+  if ((await readMemory()) === content) return;
   await mkdir(MEMORY_DIR, { recursive: true });
   await writeFile(MEMORY_FILE, content);
 }
